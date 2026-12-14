@@ -1,0 +1,139 @@
+@using System.Globalization
+@model ItemFilterViewModel
+@{
+    var trCulture = CultureInfo.GetCultureInfo("tr-TR");
+    var pageHeading = Model.Type switch
+    {
+        ItemType.Lost => "Kayıp Eşya İlanları",
+        ItemType.Found => "Bulunan Eşya İlanları",
+        _ => "Kampüs İlanları"
+    };
+    ViewData["Title"] = pageHeading;
+    var hasActiveFilter = Model.Type.HasValue
+        || !string.IsNullOrWhiteSpace(Model.Category)
+        || !string.IsNullOrWhiteSpace(Model.CampusLocation)
+        || !string.IsNullOrWhiteSpace(Model.SearchQuery);
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title">@pageHeading</h1>
+        <p class="page-subtitle">Üniversite yerleşkesinde kaybolan veya bulunan eşyaları inceleyin ve filtreleyin.</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-dark px-3">+ İlan Oluştur</a>
+    </div>
+</div>
+
+<section class="clean-card p-3 p-md-4 mb-4">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="type" class="form-label">Tür</label>
+            <select id="type" name="type" class="form-select">
+                <option value="">Tümü</option>
+                <option value="Lost" selected="@(Model.Type == ItemType.Lost)">Kayıp</option>
+                <option value="Found" selected="@(Model.Type == ItemType.Found)">Bulunan</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="category" class="form-label">Kategori</label>
+            <select id="category" name="category" class="form-select">
+                <option value="">Tüm Kategoriler</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category" selected="@(string.Equals(Model.Category, category, StringComparison.OrdinalIgnoreCase))">
+                        @category
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="campusLocation" class="form-label">Kampüs Konumu</label>
+            <select id="campusLocation" name="campusLocation" class="form-select">
+                <option value="">Tüm Konumlar</option>
+                @foreach (var location in Model.CampusLocations)
+                {
+                    <option value="@location" selected="@(string.Equals(Model.CampusLocation, location, StringComparison.OrdinalIgnoreCase))">
+                        @location
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <label for="searchQuery" class="form-label">Arama</label>
+            <input id="searchQuery"
+                   name="searchQuery"
+                   type="search"
+                   value="@Model.SearchQuery"
+                   class="form-control"
+                   placeholder="Eşya adı, açıklama veya yer..." />
+        </div>
+
+        <div class="col-12 d-flex flex-wrap gap-2 justify-content-end pt-1">
+            @if (hasActiveFilter)
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary px-3">Filtreyi Temizle</a>
+            }
+            <button type="submit" class="btn btn-dark px-4">Filtrele</button>
+        </div>
+    </form>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        Toplam <strong>@Model.Items.Count</strong> ilan gösteriliyor.
+    </span>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="clean-card p-5 text-center">
+        <p class="mb-2 fw-medium">Seçilen kriterlere uygun ilan bulunamadı.</p>
+        <p class="text-muted small mb-3">Filtreleri temizleyerek tüm kampüs ilanlarını görüntüleyebilirsiniz.</p>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">Tüm İlanları Göster</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model.Items)
+        {
+            var isLost = item.Type == ItemType.Lost;
+            var badgeClass = isLost ? "type-badge type-badge-lost" : "type-badge type-badge-found";
+            var badgeLabel = isLost ? "Kayıp" : "Bulunan";
+
+            <div class="col-12 col-md-6">
+                <article class="item-card position-relative h-100 p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="@badgeClass">@badgeLabel</span>
+                            <span class="text-muted small">@item.ItemDate.ToString("d MMMM yyyy", trCulture)</span>
+                        </div>
+
+                        <h2 class="h5 fw-semibold mb-2">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark stretched-link">
+                                @item.Title
+                            </a>
+                        </h2>
+
+                        <p class="text-muted small mb-3">
+                            @item.Category · @item.CampusLocation
+                        </p>
+
+                        <p class="text-secondary small mb-0">
+                            @item.Description
+                        </p>
+                    </div>
+
+                    <div class="pt-3 mt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small fw-medium text-dark">Detay ve Doğrulama</span>
+                        <span class="text-muted small">&rarr;</span>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

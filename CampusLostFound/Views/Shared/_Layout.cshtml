@@ -1,0 +1,78 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentType = Context.Request.Query["type"].ToString();
+
+    var isItemsIndex = string.Equals(currentController, "Items", StringComparison.OrdinalIgnoreCase)
+                       && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
+    var isAllItemsActive = isItemsIndex && string.IsNullOrEmpty(currentType);
+    var isLostActive = isItemsIndex && string.Equals(currentType, "Lost", StringComparison.OrdinalIgnoreCase);
+    var isFoundActive = isItemsIndex && string.Equals(currentType, "Found", StringComparison.OrdinalIgnoreCase);
+    var isCreateActive = string.Equals(currentController, "Items", StringComparison.OrdinalIgnoreCase)
+                         && string.Equals(currentAction, "Create", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Kampüs Kayıp Eşya</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CampusLostFound.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom">
+            <div class="container site-container">
+                <a class="navbar-brand fw-semibold" asp-controller="Items" asp-action="Index">
+                    Kampüs Kayıp Eşya
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0 gap-md-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(isAllItemsActive ? "active" : "")"
+                               asp-controller="Items" asp-action="Index">İlanlar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isLostActive ? "active" : "")"
+                               asp-controller="Items" asp-action="Index" asp-route-type="Lost">Kayıp Eşya</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isFoundActive ? "active" : "")"
+                               asp-controller="Items" asp-action="Index" asp-route-type="Found">Bulunan Eşya</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex">
+                        <a class="btn btn-sm @(isCreateActive ? "btn-dark" : "btn-outline-dark") px-3"
+                           asp-controller="Items" asp-action="Create">+ İlan Oluştur</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container site-container py-4 py-md-5">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="site-footer border-top bg-white">
+        <div class="container site-container py-3 d-flex flex-column flex-sm-row justify-content-between gap-2 text-muted small">
+            <span>&copy; 2026 Kampüs Kayıp Eşya</span>
+            <span>Yerleşke İçi Kayıp ve Bulunan Eşya Bildirimi</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

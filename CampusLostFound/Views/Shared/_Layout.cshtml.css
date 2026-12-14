@@ -1,0 +1,35 @@
+﻿.site-header .navbar {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom-color: #e5e7eb !important;
+}
+
+.site-header .navbar-brand {
+  color: #111827;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  margin-right: 1.75rem;
+}
+
+.site-header .nav-link {
+  color: #4b5563;
+  font-size: 0.94rem;
+  font-weight: 500;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+}
+
+.site-header .nav-link:hover {
+  color: #111827;
+  background-color: #f3f4f6;
+}
+
+.site-header .nav-link.active {
+  color: #111827;
+  background-color: #f3f4f6;
+  font-weight: 600;
+}
+
+.site-footer {
+  border-top-color: #e5e7eb !important;
+}

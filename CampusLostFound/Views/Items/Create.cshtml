@@ -1,0 +1,148 @@
+@using System.Globalization
+@model CreateItemViewModel
+@{
+    var trCulture = CultureInfo.GetCultureInfo("tr-TR");
+    ViewData["Title"] = "İlan Oluştur";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none text-secondary small">&larr; İlanlara Dön</a>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 mx-auto">
+        <div class="mb-4">
+            <h1 class="page-title">Yeni İlan Oluştur</h1>
+            <p class="page-subtitle">Kampüste kaybolan veya bulduğunuz bir eşya için ilan bilgilerini girin.</p>
+        </div>
+
+        @if (Model.IsSubmitted && Model.PreviewItem is not null)
+        {
+            var preview = Model.PreviewItem;
+            var isLost = preview.Type == ItemType.Lost;
+            var badgeClass = isLost ? "type-badge type-badge-lost" : "type-badge type-badge-found";
+            var badgeLabel = isLost ? "Kayıp Eşya" : "Bulunan Eşya";
+
+            <div class="notice-success mb-4" role="status">
+                <div class="fw-semibold mb-1">İlanınız Oluşturuldu</div>
+                <div class="small">
+                    Girdiğiniz ilan bilgileri aşağıda yer almaktadır. İsterseniz formu kullanarak bilgileri güncelleyebilirsiniz.
+                </div>
+            </div>
+
+            <section class="clean-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="@badgeClass">@badgeLabel</span>
+                    <span class="text-muted small">Önizleme</span>
+                </div>
+
+                <h2 class="h5 fw-semibold mb-3">@preview.Title</h2>
+
+                <div class="py-3 border-top border-bottom mb-3">
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-4">
+                            <div class="meta-label">Kategori</div>
+                            <div class="meta-value">@preview.Category</div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <div class="meta-label">Kampüs Konumu</div>
+                            <div class="meta-value">@preview.CampusLocation</div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <div class="meta-label">Tarih</div>
+                            <div class="meta-value">@preview.ItemDate.ToString("d MMMM yyyy", trCulture)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="meta-label mb-1">Açıklama</div>
+                    <p class="text-secondary small mb-0">@preview.Description</p>
+                </div>
+
+                <div class="question-box">
+                    <div class="meta-label">Gizli Doğrulama Sorusu</div>
+                    <div class="small fw-medium text-dark">@preview.VerificationQuestion</div>
+                </div>
+            </section>
+        }
+
+        <section class="clean-card p-4 p-md-5">
+            <form asp-action="Create" method="post" novalidate>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" placeholder="Örn. Lacivert Laptop Çantası" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Type" class="form-label"></label>
+                        <select asp-for="Type" class="form-select">
+                            <option value="">Seçiniz</option>
+                            <option value="@ItemType.Lost">Kayıp</option>
+                            <option value="@ItemType.Found">Bulunan</option>
+                        </select>
+                        <span asp-validation-for="Type" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Category" class="form-label"></label>
+                        <select asp-for="Category" class="form-select">
+                            <option value="">Kategori seçin</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category">@category</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Category" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="CampusLocation" class="form-label"></label>
+                        <select asp-for="CampusLocation" class="form-select">
+                            <option value="">Konum seçin</option>
+                            @foreach (var location in Model.CampusLocations)
+                            {
+                                <option value="@location">@location</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CampusLocation" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="ItemDate" class="form-label"></label>
+                        <input asp-for="ItemDate" type="date" class="form-control" />
+                        <span asp-validation-for="ItemDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Eşyanın belirgin özelliklerini ve bulunduğu/kaybolduğu noktayı yazın..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="VerificationQuestion" class="form-label"></label>
+                    <input asp-for="VerificationQuestion" class="form-control" placeholder="Örn. Çantanın ön gözündeki anahtarlığın şekli nedir?" />
+                    <div class="form-text text-muted small">
+                        Bu soru, eşyayı talep eden kişinin gerçek sahip olup olmadığını doğrulamak için detay ekranında gösterilir.
+                    </div>
+                    <span asp-validation-for="VerificationQuestion" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-3">İptal</a>
+                    <button type="submit" class="btn btn-dark px-4">İlanı Oluştur</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
